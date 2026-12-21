@@ -1,5 +1,5 @@
 const SITES = {
-  baiscope: "https://www.baiscope.lk",
+  baiscope: "https://www.baiscopelk.com",
   cineru: "https://cineru.lk",
   zoom: "https://zoom.lk",
   pirate: "https://pirate.lk",
@@ -27,13 +27,30 @@ export default async function handler(req, res) {
         return j.map((p) => ({ site, title: strip(p.title.rendered), page: p.link }));
       });
       const out = await Promise.allSettled(jobs);
-      res.setHeader("Cache-Control", "s-maxage=3600");
-      return res.json({ results: out.flatMap((o) => (o.status === "fulfilled" ? o.value : [])) });
+      const names = Object.keys(SITES);
+      const errors = out.map((o, i) => (o.status === "rejected" ? names[i] + ": " + (o.reason && o.reason.message) : null)).filter(Boolean);
+      const results = out.flatMap((o) => (o.status === "fulfilled" ? o.value : []));
+      if (results.length) res.setHeader("Cache-Control", "s-maxage=3600");
+      return res.json({ results, errors });
     }
     if (page) {
       if (!allowed(page)) throw new Error("site not allowed");
+      const fileRe = /href=["']([^"']+\.(?:srt|zip|vtt)(?:\?[^"']*)?)["']/gi;
+      const pick = (html, base) => [...new Set([...html.matchAll(fileRe)].map((m) => new URL(m[1], base).href))];
       const html = await get(page);
-      const links = [...new Set([...html.matchAll(/href=["']([^"']+\.(?:srt|zip|vtt)(?:\?[^"']*)?)["']/gi)].map((m) => new URL(m[1], page).href))];
+      let links = pick(html, page);
+      if (!links.length) {
+        // Baiscope-style: post -> /Downloads/xxx-zip/ page -> file
+        const dls = [...new Set([...html.matchAll(/href=["']([^"']*\/Downloads\/[^"']+)["']/gi)].map((m) => new URL(m[1], page).href))].filter(allowed).slice(0, 2);
+        for (const d of dls) {
+          try {
+            const h2 = await get(d);
+            links = links.concat(pick(h2, d));
+            if (!links.length) links.push(d); // the download URL itself may serve the zip
+          } catch (_) {}
+          if (links.length) break;
+        }
+      }
       return res.json({ links });
     }
     if (dl) {
