@@ -1,4 +1,4 @@
-// Vercel serverless function: GET /api/transcript?v=VIDEO_ID&lang=en
+// Vercel serverless function: GET /api/transcript?v=VIDEO_ID&lang=auto
 // Returns { lang, auto, cues: [{ start, dur, text }] }
 // Keep this file at /api/transcript.js in the project root (next to index.html).
 
@@ -65,17 +65,18 @@ module.exports = async (req, res) => {
   const tracks = found.tracks;
   const isAuto = (t) => t.kind === 'asr';
   const lang = (t) => String(t.languageCode || '').toLowerCase();
-  const pick =
-    tracks.find((t) => lang(t).startsWith(wanted) && !isAuto(t)) ||
-    tracks.find((t) => lang(t).startsWith(wanted)) ||
-    tracks.find((t) => lang(t).startsWith('en') && !isAuto(t)) ||
-    tracks.find((t) => lang(t).startsWith('en')) ||
-    tracks[0];
+  const auto = wanted === 'auto';
+  const manual = (l) => tracks.find((t) => lang(t).startsWith(l) && !isAuto(t));
+  const any = (l) => tracks.find((t) => lang(t).startsWith(l));
+  // auto: use the original captions (English or Hindi), never machine-translate
+  const pick = auto
+    ? manual('en') || manual('hi') || any('hi') || any('en') || tracks[0]
+    : manual(wanted) || any(wanted) || manual('en') || any('en') || tracks[0];
 
   try {
     let url = String(pick.baseUrl).replace(/&fmt=\w+/, '') + '&fmt=json3';
     // No track in the wanted language but it can be machine-translated -> ask YouTube for it
-    if (!lang(pick).startsWith(wanted) && pick.isTranslatable) url += '&tlang=' + encodeURIComponent(wanted);
+    if (!auto && !lang(pick).startsWith(wanted) && pick.isTranslatable) url += '&tlang=' + encodeURIComponent(wanted);
 
     const r = await fetch(url, { headers: { 'User-Agent': found.ua } });
     const raw = await r.text();
