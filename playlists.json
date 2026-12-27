@@ -1,3 +1,23 @@
 [
-  { "title": "Chakravartin Ashoka Samrat", "url": "" }
+  {
+    "title": "Porus (දිග්විජය)",
+    "caption": "c. 340–323 BCE · Alexander's invasion of India",
+    "image": "https://sinsub-md.vercel.app/images/porus.jpg",
+    "url": "https://www.youtube.com/playlist?list=PLnSGWGB1aj5kiPOrKhViQskfx2kE6iVyq"
+  },
+  {
+    "title": "Chandragupta Maurya (චන්ද්‍රගුප්ත මවුර්ය)",
+    "caption": "c. 323–297 BCE · Rise of the Mauryan Empire",
+    "image": "https://sinsub-md.vercel.app/images/chandragupta.jpg",
+    "url": "https://www.youtube.com/playlist?list=PLnSGWGB1aj5ladL7BJ63F1izmBiohvc5V"
+  },
+  {
+    "title": "Chakravartin Ashoka Samrat (අධිරජ ධර්මාශෝක)",
+    "caption": "c. 304–232 BCE · Life and reign of Emperor Ashoka",
+    "image": "https://sinsub-md.vercel.app/images/ashoka.jpg",
+    "url":[
+      "https://youtube.com/playlist?list=PLcC6hSpO26KtQDyQmxXD9jzgvpcmBcK4E&si=tQqYT8eFOPWqs444",
+      "https://youtube.com/playlist?list=PLfGE2fg_nJhk&si=j9SokiGLA_YlXoK3"
+    ]
+  }
 ]
